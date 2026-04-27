@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI/Claude Lead Playbook</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c28;
+      --accent: oklch(68% 0.21 250);
+      --accent2: oklch(72% 0.18 320);
+      --text: #e8e8f0;
+      --muted: #888899;
+      --border: #2a2a3a;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, #0d0d1a 0%, #1a0d2e 50%, #0d1a2e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, oklch(68% 0.21 250 / 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-block;
+      background: oklch(68% 0.21 250 / 0.15);
+      border: 1px solid oklch(68% 0.21 250 / 0.4);
+      color: var(--accent);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 4px 14px; border-radius: 999px; margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 12px;
+    }
+    header p { color: var(--muted); font-size: 1.1rem; max-width: 560px; margin: 0 auto; }
+
+    nav {
+      display: flex; gap: 4px; padding: 16px 24px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: none; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 18px; border-radius: 8px; cursor: pointer;
+      font-size: 13px; font-weight: 500; white-space: nowrap; transition: all 0.2s;
+    }
+    .tab-btn:hover { background: var(--surface2); color: var(--text); }
+    .tab-btn.active {
+      background: oklch(68% 0.21 250 / 0.12);
+      border-color: oklch(68% 0.21 250 / 0.4);
+      color: var(--accent);
+    }
+
+    main { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .section-desc { color: var(--muted); margin-bottom: 28px; font-size: 14px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: oklch(68% 0.21 250 / 0.3); }
+    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .card-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0; font-weight: 700;
+    }
+    .card-title { font-weight: 600; font-size: 15px; }
+    .card-subtitle { color: var(--muted); font-size: 12px; }
+
+    .x-bg { background: #1a1a1a; color: #fff; }
+    .fb-bg { background: #1a2540; color: #7ab3ff; }
+    .ig-bg { background: #2a1a2e; color: #ff7ab3; }
+    .li-bg { background: #0a2040; color: #7ab3ff; }
+
+    .signal-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .signal-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: #c8c8d8; }
+    .signal-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: #b0b0c8; font-size: 11.5px; padding: 3px 10px;
+      border-radius: 999px; font-family: monospace;
+    }
+    .chip.hot {
+      background: oklch(68% 0.21 250 / 0.1);
+      border-color: oklch(68% 0.21 250 / 0.35);
+      color: var(--accent);
+    }
+
+    .priority {
+      display: inline-flex; align-items: center;
+      font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: 999px; margin-left: auto; flex-shrink: 0;
+    }
+    .priority.high { background: oklch(55% 0.2 140 / 0.15); color: var(--green); border: 1px solid oklch(55% 0.2 140 / 0.3); }
+    .priority.med { background: oklch(75% 0.18 80 / 0.15); color: var(--yellow); border: 1px solid oklch(75% 0.18 80 / 0.3); }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+
+    .tip-box {
+      margin-top: 14px; padding: 12px 14px;
+      background: var(--surface2); border-radius: 8px;
+      font-size: 12.5px; color: var(--muted);
+    }
+
+    .timeline { display: flex; flex-direction: column; }
+    .step { display: flex; gap: 16px; }
+    .step-line { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: oklch(68% 0.21 250 / 0.15);
+      border: 1.5px solid oklch(68% 0.21 250 / 0.5);
+      color: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .step-connector { width: 1px; flex: 1; background: var(--border); margin: 4px 0; min-height: 24px; }
+    .step-content { padding-bottom: 24px; flex: 1; }
+    .step-content h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .step-content p { color: var(--muted); font-size: 13px; }
+    .copy-block {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px; margin-top: 10px;
+      font-size: 13px; color: #c8c8d8; font-style: italic;
+    }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    @media (max-width: 500px) { .metrics-grid { grid-template-columns: 1fr 1fr; } }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; text-align: center;
+    }
+    .metric-num {
+      font-size: 2rem; font-weight: 800; letter-spacing: -0.04em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .metric-label { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+    .dm-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+    .dm-header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+    .dm-platform-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .tag-x { background: #222; color: #fff; }
+    .tag-fb { background: #1877f2; color: #fff; }
+    .tag-ig { background: #e1306c; color: #fff; }
+    .dm-label { font-size: 13px; font-weight: 600; }
+    .dm-body { padding: 16px 18px; font-size: 13.5px; color: #c8c8d8; line-height: 1.7; white-space: pre-wrap; }
+    .copy-btn {
+      display: block; width: calc(100% - 36px); margin: 0 18px 16px;
+      padding: 8px; background: oklch(68% 0.21 250 / 0.1);
+      border: 1px solid oklch(68% 0.21 250 / 0.3);
+      color: var(--accent); border-radius: 6px; cursor: pointer;
+      font-size: 12px; font-weight: 600; transition: all 0.2s;
+    }
+    .copy-btn:hover { background: oklch(68% 0.21 250 / 0.2); }
+
+    .tracker-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tracker-table th {
+      text-align: left; padding: 10px 14px; color: var(--muted);
+      font-weight: 500; border-bottom: 1px solid var(--border);
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .tracker-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: #c8c8d8; }
+    .tracker-table tr:last-child td { border-bottom: none; }
+    .tracker-table tr:hover td { background: var(--surface2); }
+
+    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+    .dot-green { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-red { background: var(--red); }
+
+    input, select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 10px; color: var(--text);
+      font-size: 13px; margin-bottom: 8px; outline: none;
+    }
+    input:focus, select:focus { border-color: oklch(68% 0.21 250 / 0.5); }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--surface2); border: 1px solid oklch(68% 0.21 250 / 0.4);
+      color: var(--accent); padding: 10px 20px; border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+      opacity: 0; transform: translateY(8px);
+      transition: all 0.25s; pointer-events: none; z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Lead Generation Playbook</div>
+  <h1>Find AI/Claude Buyers<br>on Social Media</h1>
+  <p>Systematic process to identify, qualify, and reach people & companies ready to learn AI/Claude.</p>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('signals')">🎯 Signals</button>
+  <button class="tab-btn" onclick="switchTab('search')">🔍 Search Tactics</button>
+  <button class="tab-btn" onclick="switchTab('outreach')">💬 DM Templates</button>
+  <button class="tab-btn" onclick="switchTab('workflow')">⚡ Daily Workflow</button>
+  <button class="tab-btn" onclick="switchTab('tracker')">📊 Tracker</button>
+</nav>
+
+<main>
+
+  <!-- SIGNALS -->
+  <div class="tab-panel active" id="panel-signals">
+    <div class="section-title">Buying Signals to Watch</div>
+    <div class="section-desc">Exact behaviors showing someone is ready to pay for AI training.</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon x-bg">𝕏</div>
+        <div>
+          <div class="card-title">X (Twitter) Signals</div>
+          <div class="card-subtitle">Highest intent — people express frustration publicly</div>
+        </div>
+        <span class="priority high">HIGH</span>
+      </div>
+      <ul class="signal-list">
+        <li>Posts asking "how do I get better results from ChatGPT/Claude?"</li>
+        <li>Complaints about AI giving generic or wrong answers</li>
+        <li>Sharing AI fails — "tried AI but it's not working for my business"</li>
+        <li>Asking for prompt engineers or AI consultants in replies</li>
+        <li>Business owners tweeting about wanting to automate but don't know where to start</li>
+        <li>Retweets of AI productivity content with comments like "need to learn this"</li>
+        <li>Posting job listings for "AI integrator" or "prompt specialist"</li>
+      </ul>
+      <div class="chips">
+        <span class="chip hot">"anyone good at prompting"</span>
+        <span class="chip hot">"AI not working for me"</span>
+        <span class="chip">"how to use Claude"</span>
+        <span class="chip">"AI consultant"</span>
+        <span class="chip">"automate with AI"</span>
+        <span class="chip">"AI training"</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon fb-bg">f</div>
+        <div>
+          <div class="card-title">Facebook Signals</div>
+          <div class="card-subtitle">Groups are goldmines — warm community intent</div>
+        </div>
+        <span class="priority high">HIGH</span>
+      </div>
+      <ul class="signal-list">
+        <li>Group posts: "anyone using AI in their [industry] business?"</li>
+        <li>Questions in entrepreneur/coach/agency groups about AI tools</li>
+        <li>Business owners asking for recommendations on AI tools or trainers</li>
+        <li>Owners posting about hiring for AI tasks — want to learn instead</li>
+        <li>Comments on AI posts saying "I need to get into this"</li>
+        <li>People asking what Claude is vs ChatGPT in any group</li>
+      </ul>
+      <div class="chips">
+        <span class="chip hot">AI for business</span>
+        <span class="chip hot">entrepreneur + AI</span>
+        <span class="chip">agency owners</span>
+        <span class="chip">coaches + AI</span>
+        <span class="chip">digital marketing AI</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon ig-bg">📸</div>
+        <div>
+          <div class="card-title">Instagram Signals</div>
+          <div class="card-subtitle">Comment hunting + reel engagement tells all</div>
+        </div>
+        <span class="priority med">MED</span>
+      </div>
+      <ul class="signal-list">
+        <li>Comments on AI reels: "how do I start?" / "this is so cool, teach me"</li>
+        <li>Story polls about AI usage with high engagement</li>
+        <li>Business profiles posting about AI tools but clearly clueless on implementation</li>
+        <li>People saving/sharing your AI content = warm signal</li>
+        <li>DMs asking creators how they use AI in their workflow</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon li-bg">in</div>
+        <div>
+          <div class="card-title">LinkedIn Signals (Bonus)</div>
+          <div class="card-subtitle">Best for corporate/team training deals</div>
+        </div>
+        <span class="priority high">HIGH</span>
+      </div>
+      <ul class="signal-list">
+        <li>Posts asking team to "upskill on AI" — manager/director level</li>
+        <li>Job posts for "AI trainer" or "prompt engineer" internally</li>
+        <li>Companies announcing AI adoption with zero follow-up content</li>
+        <li>Startup founders asking about AI stack for early-stage companies</li>
+        <li>People with "AI enthusiast" in bio but low actual skill (read their posts)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="tab-panel" id="panel-search">
+    <div class="section-title">Search Tactics by Platform</div>
+    <div class="section-desc">Exact searches and monitoring strategies per platform.</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon x-bg">𝕏</div>
+        <div><div class="card-title">X Advanced Search Queries</div></div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Set date filter: last 7 days. Sort by Latest. Bookmark these searches.</p>
+      <div class="chips">
+        <span class="chip hot">"how to use Claude" -RT</span>
+        <span class="chip hot">"AI consultant" hire</span>
+        <span class="chip">"prompt engineering" learn</span>
+        <span class="chip">"ChatGPT not working"</span>
+        <span class="chip">"automate my business" AI</span>
+        <span class="chip">"AI for small business"</span>
+        <span class="chip">"need help with AI"</span>
+        <span class="chip">"AI training" team</span>
+        <span class="chip">Claude anthropic tutorial</span>
+        <span class="chip">"learn AI" workshop</span>
+      </div>
+      <div class="tip-box">💡 <strong style="color:var(--text)">Pro tip:</strong> Monitor @AnthropicAI replies — people asking questions there are pre-qualified leads.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon fb-bg">f</div>
+        <div><div class="card-title">Facebook Groups to Join</div></div>
+      </div>
+      <ul class="signal-list">
+        <li>Search "AI for entrepreneurs" — join top 5 active groups</li>
+        <li>Search "ChatGPT business" — high volume, lots of questions</li>
+        <li>Industry-specific: "AI for coaches", "AI for agencies", "AI for real estate"</li>
+        <li>Local business groups in your city — announce AI training locally</li>
+        <li>Online Business / E-commerce groups — automation demand is high</li>
+      </ul>
+      <div class="tip-box">💡 <strong style="color:var(--text)">Tactic:</strong> Post value first — answer 3 questions/day. Leads will DM you organically within 2 weeks.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon ig-bg">📸</div>
+        <div><div class="card-title">Instagram Hashtag & Comment Strategy</div></div>
+      </div>
+      <div class="chips" style="margin-bottom:12px">
+        <span class="chip hot">#aitools</span>
+        <span class="chip hot">#claudeai</span>
+        <span class="chip">#aibusiness</span>
+        <span class="chip">#promptengineering</span>
+        <span class="chip">#aitraining</span>
+        <span class="chip">#chatgpt</span>
+        <span class="chip">#aicoach</span>
+        <span class="chip">#automateyourbusiness</span>
+      </div>
+      <ul class="signal-list">
+        <li>Go to hashtag feed → find posts with high comments asking "how?"</li>
+        <li>Comment meaningfully on 10 posts/day with actual value</li>
+        <li>Use "Recent" not "Top" to find people actively searching now</li>
+        <li>Watch who saves/shares your content — they're warm leads</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div style="font-size:22px">🤖</div>
+        <div><div class="card-title">Automation Tools</div><div class="card-subtitle">Scale monitoring</div></div>
+      </div>
+      <div class="grid2">
+        <div style="background:var(--surface2);padding:14px;border-radius:8px;border:1px solid var(--border)">
+          <div style="font-weight:600;font-size:13px;margin-bottom:6px">TweetHunter / Hypefury</div>
+          <div style="color:var(--muted);font-size:12px">Monitor keywords on X. Get alerts when someone tweets buying signals.</div>
+        </div>
+        <div style="background:var(--surface2);padding:14px;border-radius:8px;border:1px solid var(--border)">
+          <div style="font-weight:600;font-size:13px;margin-bottom:6px">Google Alerts</div>
+          <div style="color:var(--muted);font-size:12px">Alerts for "learn Claude AI", "AI training for business" — catches blog/forum signals too.</div>
+        </div>
+        <div style="background:var(--surface2);padding:14px;border-radius:8px;border:1px solid var(--border)">
+          <div style="font-weight:600;font-size:13px;margin-bottom:6px">PhantomBuster</div>
+          <div style="color:var(--muted);font-size:12px">Scrape group members, post commenters from Facebook/LinkedIn. Build warm list.</div>
+        </div>
+        <div style="background:var(--surface2);padding:14px;border-radius:8px;border:1px solid var(--border)">
+          <div style="font-weight:600;font-size:13px;margin-bottom:6px">Mention.com</div>
+          <div style="color:var(--muted);font-size:12px">Real-time monitoring across platforms for keyword mentions.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTREACH -->
+  <div class="tab-panel" id="panel-outreach">
+    <div class="section-title">DM Templates</div>
+    <div class="section-desc">Copy-paste ready. Personalize [brackets]. Never pitch in first message.</div>
+
+    <div class="dm-card">
+      <div class="dm-header">
+        <span class="dm-platform-tag tag-x">X</span>
+        <div class="dm-label">Reply to frustrated AI user</div>
+      </div>
+      <div class="dm-body">Hey [Name] — saw your post about AI giving you generic results.
+
+Most people hit that wall. The issue is usually prompt structure, not the tool itself.
+
+Happy to share what actually works if you want — no pitch, just useful info.
+
+What are you trying to use it for?</div>
+      <button class="copy-btn" onclick="copyDM(this)">Copy Template</button>
+    </div>
+
+    <div class="dm-card">
+      <div class="dm-header">
+        <span class="dm-platform-tag tag-fb">FB</span>
+        <div class="dm-label">Facebook Group — Question responder DM</div>
+      </div>
+      <div class="dm-body">Hi [Name], saw your question in [Group Name] about AI for [their topic].
+
+I help [type of business] use Claude/AI to [specific outcome — save time / write content / automate workflows].
+
+What's the biggest thing you're trying to solve right now?
+
+No selling — just want to see if it's something I can help with.</div>
+      <button class="copy-btn" onclick="copyDM(this)">Copy Template</button>
+    </div>
+
+    <div class="dm-card">
+      <div class="dm-header">
+        <span class="dm-platform-tag tag-ig">IG</span>
+        <div class="dm-label">Instagram — Comment to DM bridge</div>
+      </div>
+      <div class="dm-body">Hey [Name]! You commented on [post] asking about [topic].
+
+I actually put together a short breakdown on exactly that.
+
+Want me to send it over? It's free — just genuinely useful stuff.</div>
+      <button class="copy-btn" onclick="copyDM(this)">Copy Template</button>
+    </div>
+
+    <div class="dm-card">
+      <div class="dm-header">
+        <span class="dm-platform-tag tag-x">X</span>
+        <div class="dm-label">Company / Business Owner (cold but relevant)</div>
+      </div>
+      <div class="dm-body">Hey [Name] — noticed [Company] is posting about using AI.
+
+Most businesses at your stage get stuck on the same 3 things: bad prompts, wrong tools, no workflow.
+
+I run AI training sessions specifically for [industry] teams.
+
+Worth a 15-min call to see if it'd help? No pressure.</div>
+      <button class="copy-btn" onclick="copyDM(this)">Copy Template</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">📋 Outreach Rules</div>
+      <ul class="signal-list">
+        <li>Never lead with price — qualify first, always</li>
+        <li>End every DM with 1 question — keep convo going</li>
+        <li>Follow up once after 3 days if no reply. Then move on.</li>
+        <li>Personalize minimum 2 things per DM (name + their specific situation)</li>
+        <li>Max 20 DMs/day per platform to avoid flags/bans</li>
+        <li>Track every DM in the Tracker tab — no lead left behind</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- WORKFLOW -->
+  <div class="tab-panel" id="panel-workflow">
+    <div class="section-title">Daily Execution Workflow</div>
+    <div class="section-desc">60–90 min/day. Consistent beats intense.</div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-num">15</div>
+        <div class="metric-label">Signals spotted / day</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num">10</div>
+        <div class="metric-label">Comments dropped / day</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num">5</div>
+        <div class="metric-label">DMs sent / day</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:20px">⏰ Daily Routine (90 min)</div>
+      <div class="timeline">
+        <div class="step">
+          <div class="step-line"><div class="step-num">1</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <h3>Morning: Signal Hunt (20 min)</h3>
+            <p>Run X searches from saved query list. Scan Facebook group "New Posts" feeds. Check notifications for replies to yesterday's comments.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-line"><div class="step-num">2</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <h3>Comment Blitz (20 min)</h3>
+            <p>Drop 10 high-value comments across X and Facebook groups. Answer real questions. Show expertise. No promo.</p>
+            <div class="copy-block">"Great question — the key thing most people miss here is [insight]. Happy to go deeper if helpful."</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-line"><div class="step-num">3</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <h3>Warm Lead DMs (20 min)</h3>
+            <p>DM people who engaged with your comments, posted a clear buying signal, or fit your ICP. Use templates, always personalize. Max 5–10 DMs.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-line"><div class="step-num">4</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <h3>Follow-Up Queue (15 min)</h3>
+            <p>Check tracker. Reply to anyone who responded. Send follow-up #1 to leads from 3 days ago. Close stale leads after 7 days no reply.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-line"><div class="step-num">5</div></div>
+          <div class="step-content">
+            <h3>Content Post (15 min)</h3>
+            <p>Post 1 piece of AI/Claude value content on X + Facebook. Tips, before/after prompts, results. Content attracts inbound so you don't only chase.</p>
+            <div class="copy-block">"Here's a Claude prompt that [specific result] for [audience] in under 5 minutes: [prompt]. Save this."</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px">📅 Weekly Goals</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">FIND</div>
+          <ul class="signal-list">
+            <li>75 buying signals spotted</li>
+            <li>25 warm DMs sent</li>
+            <li>5 discovery calls booked</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">BUILD</div>
+          <ul class="signal-list">
+            <li>7 value posts published</li>
+            <li>50 meaningful comments</li>
+            <li>2 group posts with engagement</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRACKER -->
+  <div class="tab-panel" id="panel-tracker">
+    <div class="section-title">Lead Tracker</div>
+    <div class="section-desc">Track every lead. Update status daily.</div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:24px">
+      <table class="tracker-table">
+        <thead>
+          <tr>
+            <th>Name / Handle</th>
+            <th>Platform</th>
+            <th>Spotted</th>
+            <th>DM Sent</th>
+            <th>Status</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="tracker-body">
+          <tr>
+            <td>@example_user</td><td>X</td><td>Apr 27</td><td>Apr 27</td>
+            <td><span class="status-dot dot-yellow"></span>Replied</td>
+            <td>Interested in Claude for content</td>
+          </tr>
+          <tr>
+            <td>Jane Smith</td><td>Facebook</td><td>Apr 26</td><td>Apr 27</td>
+            <td><span class="status-dot dot-green"></span>Call Booked</td>
+            <td>Agency owner, team of 5</td>
+          </tr>
+          <tr>
+            <td>@startup_xyz</td><td>X</td><td>Apr 25</td><td>Apr 26</td>
+            <td><span class="status-dot dot-red"></span>No Reply</td>
+            <td>Follow up May 1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Add New Lead</div>
+        <input id="new-name" placeholder="Name / Handle" />
+        <select id="new-platform">
+          <option>X</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option>
+        </select>
+        <input id="new-notes" placeholder="Notes / context" />
+        <button onclick="addLead()" style="width:100%;background:oklch(68% 0.21 250 / 0.15);border:1px solid oklch(68% 0.21 250 / 0.4);color:var(--accent);border-radius:6px;padding:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s">+ Add Lead</button>
+      </div>
+
+      <div style="flex:1;min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Pipeline Summary</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span><span class="status-dot dot-green"></span>Call Booked</span>
+            <span id="count-booked" style="font-weight:700;color:var(--green)">0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span><span class="status-dot dot-yellow"></span>Replied</span>
+            <span id="count-replied" style="font-weight:700;color:var(--yellow)">0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span><span class="status-dot dot-red"></span>No Reply</span>
+            <span id="count-noreply" style="font-weight:700;color:var(--red)">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast">Copied!</div>
+
+<script>
+  const TABS = ['signals','search','outreach','workflow','tracker'];
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', TABS[i] === id);
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'panel-' + id);
+    });
+    if (id === 'tracker') updateCounts();
+  }
+
+  function copyDM(btn) {
+    const text = btn.previousElementSibling.innerText;
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function addLead() {
+    const name = document.getElementById('new-name').value.trim();
+    const platform = document.getElementById('new-platform').value;
+    const notes = document.getElementById('new-notes').value.trim();
+    if (!name) { showToast('Enter a name first'); return; }
+
+    const today = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'});
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${name}</td><td>${platform}</td><td>${today}</td><td>${today}</td>
+      <td><span class="status-dot dot-yellow"></span>Contacted</td>
+      <td>${notes || '—'}</td>
+    `;
+    document.getElementById('tracker-body').appendChild(tr);
+    document.getElementById('new-name').value = '';
+    document.getElementById('new-notes').value = '';
+    updateCounts();
+    showToast('Lead added!');
+  }
+
+  function updateCounts() {
+    let booked = 0, replied = 0, noreply = 0;
+    document.querySelectorAll('#tracker-body tr').forEach(r => {
+      const s = r.cells[4]?.textContent || '';
+      if (s.includes('Booked')) booked++;
+      else if (s.includes('Replied') || s.includes('Contacted')) replied++;
+      else if (s.includes('No Reply')) noreply++;
+    });
+    document.getElementById('count-booked').textContent = booked;
+    document.getElementById('count-replied').textContent = replied;
+    document.getElementById('count-noreply').textContent = noreply;
+  }
+
+  updateCounts();
+</script>
+</body>
+</html>
